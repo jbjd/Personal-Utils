@@ -1,27 +1,25 @@
-// gcc hexToRgb.c -o hexToRgb -s -O2 -Wall -Wextra
+// gcc hex_to_rgb.c -o hex_to_rgb -s -O2 -Wall -Wextra
 #include <stdio.h>
 #include <string.h>
-#include <windows.h>
 
-int main(int argc, char *argv[])
-{
-    if (argc == 1)
-    {
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+int main(int argc, char *argv[]) {
+    if (argc == 1) {
         printf("Convert hex string to RGB values and copies it to the clipboard.\n");
         printf("The hex string should be 6 total characters long and NOT include a #.\n");
         return 0;
     }
-    if (argc > 2 || strlen(argv[1]) != 6)
-    {
+    if (argc > 2 || strlen(argv[1]) != 6) {
         printf("Only provide a 6 digit input please.\n");
         return 1;
     }
     int r = 0, g = 0, b = 0;
-    for (int i = 0; i < 6; ++i)
-    {
+    for (int i = 0; i < 6; ++i) {
         int hex_as_decimal;
-        switch (argv[1][i])
-        {
+        switch (argv[1][i]) {
         case '0':
             hex_as_decimal = 0;
             break;
@@ -83,13 +81,11 @@ int main(int argc, char *argv[])
 
         // Check if this hex value is in the 16s digit spot
         // Example: 0xFA, F needs to be multiplied by 16
-        if (i % 2 == 0)
-        {
+        if (i % 2 == 0) {
             hex_as_decimal *= 16;
         }
 
-        switch (i)
-        {
+        switch (i) {
         case 0:
         case 1:
             r += hex_as_decimal;
@@ -108,6 +104,7 @@ int main(int argc, char *argv[])
     sprintf(rgb, "%d %d %d", r, g, b);
     printf("RGB: %s", rgb);
 
+#ifdef _WIN32
     const unsigned len = strlen(rgb) + 1;
     HGLOBAL globalHandle = GlobalAlloc(GMEM_MOVEABLE, len);
     memcpy(GlobalLock(globalHandle), rgb, len);
@@ -117,6 +114,7 @@ int main(int argc, char *argv[])
     EmptyClipboard();
     SetClipboardData(CF_TEXT, globalHandle);
     CloseClipboard();
+#endif
 
     return 0;
 }
