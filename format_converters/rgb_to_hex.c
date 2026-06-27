@@ -5,22 +5,25 @@
 #include <windows.h>
 #endif
 
-char decimal_to_hex(int *decimal) {
+static inline char _decimal_to_hex(int decimal) {
     const char ASCII_NUMBER_START = 48;
     const char ASCII_CAPITAL_LETTER_START = 65;
-    int offset = *decimal;
 
-    return offset < 10 ? ASCII_NUMBER_START + offset : ASCII_CAPITAL_LETTER_START + offset - 10;
+    return decimal < 10 ? ASCII_NUMBER_START + decimal : ASCII_CAPITAL_LETTER_START + decimal - 10;
 }
 
-static inline void invalid_input() {
-    printf("Invaid character provided, all three values should be numbers ranging from 0-255");
-    exit(1);
+static inline int _invalid_input(char *bad_input) {
+    printf("Invaid input `%s` provided, all three values should be numbers ranging from 0-255", bad_input);
+    return 1;
 }
 
 int main(int argc, char *argv[]) {
-    if (argc == 1) {
-        printf("Convert three 0-255 RGB values to hex and copies it to the clipboard.\nUse like rgbToHex.exe # # #\n");
+    if (argc < 2) {
+#ifdef _WIN32
+        printf("Convert three 0-255 RGB values to hex and copies it to the clipboard.\nUse like `rgb_to_hex.exe # # #`\n");
+#else
+        printf("Convert three 0-255 RGB values to hex.\nUse like `rgb_to_hex # # #`\n");
+#endif
         return 0;
     }
     if (argc != 4) {
@@ -28,46 +31,41 @@ int main(int argc, char *argv[]) {
         return 0;
     }
 
-    int rgb[3];
+    const size_t outputLength = 7;
+    char hex[outputLength];
+
     // check all three entered strings, validate them, and read in as int
     for (unsigned i = 1; i < 4; ++i) {
         unsigned len = strlen(argv[i]);
         if (len > 3) {
-            invalid_input();
+            return _invalid_input(argv[i]);
         }
 
-        int rgbValue = 0;
+        int rgb_value = 0;
         for (unsigned j = 0; j < len; ++j) {
             char currentChar = argv[i][j];
             if (currentChar < '0' || currentChar > '9') {
-                invalid_input();
+                return _invalid_input(argv[i]);
             }
             // Take char * 10 since we read most signifigant number first
             // Example: 255 we read 2 -> 25 -> 255 after this loops twice
             // And - 48 to get correct int val from ascii char
-            rgbValue = (rgbValue * 10) + (currentChar - 48);
+            rgb_value = (rgb_value * 10) + (currentChar - 48);
         }
-        if (rgbValue > 255) {
-            invalid_input();
+        if (rgb_value > 255) {
+            return _invalid_input(argv[i]);
         }
 
-        rgb[i - 1] = rgbValue;
+        const int left = rgb_value / 16;
+        const int right = rgb_value % 16;
+
+        const int hex_index = (i * 2) - 1;
+
+        hex[hex_index] = _decimal_to_hex(left);
+        hex[hex_index + 1] = _decimal_to_hex(right);
     }
 
-    // convert the three rgb ints to hex string
-    const size_t outputLength = 8;
-    char hex[outputLength];
     hex[0] = '#';
-    hex[7] = '\0';
-
-    for (unsigned k = 0; k < 3; ++k) {
-        const int index = (k * 2) + 1;
-        int left = rgb[k] / 16;
-        int right = rgb[k] % 16;
-
-        hex[index] = decimal_to_hex(&left);
-        hex[index + 1] = decimal_to_hex(&right);
-    }
 
     printf("Hex: %s", hex);
 
