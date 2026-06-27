@@ -6,7 +6,7 @@
 #endif
 
 int main(int argc, char *argv[]) {
-    if (argc == 1) {
+    if (argc < 2) {
         printf("Convert hex string to RGB values and copies it to the clipboard.\n");
         printf("The hex string should be 6 total characters long and NOT include a #.\n");
         return 0;

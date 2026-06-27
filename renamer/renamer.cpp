@@ -32,41 +32,56 @@ int wmain(int argc, wchar_t **argv) {
         startCount = 1;
     }
 
-    wstring dirPath(fs::current_path().wstring());
-    const wchar_t last_char = dirPath.back();
+    wstring search_query(fs::current_path().wstring());
+    const wchar_t last_char = search_query.back();
     if (last_char != L'/' && last_char != L'\\') {
-        dirPath += L'/';
+        search_query += L'\\';
     }
-    wstring originalPath(dirPath);
-    dirPath += fuzzySearch;
+    wstring originalPath(search_query);
+    search_query += fuzzySearch;
 
     std::vector<wstring> toRename;
-    struct _WIN32_FIND_DATAW dirData;
+    struct _WIN32_FIND_DATAW data;
 
     std::wcout << L"Checking if path is valid...\n\n";
 
-    HANDLE fileHandle = FindFirstFileW(dirPath.c_str(), &dirData);
-    if (fileHandle == INVALID_HANDLE_VALUE) {
-        std::wcout << L"Error accessing path " << dirPath << "\nLast error code: " << GetLastError() << std::endl;
-        exit(1);
+    HANDLE file_handle = FindFirstFileExW(
+        search_query.c_str(),
+        FindExInfoBasic,
+        &data,
+        FindExSearchNameMatch,
+        NULL,
+        FIND_FIRST_EX_LARGE_FETCH);
+
+    if (file_handle == INVALID_HANDLE_VALUE) {
+        const DWORD error_code = GetLastError();
+        if (error_code != 2) {
+            std::wcout << L"Error accessing path " << originalPath << "\nLast error code: " << error_code << std::endl;
+            return error_code;
+        } else {
+            std::wcout << L"No files found in " << originalPath << std::endl;
+            goto end;
+        }
     }
 
     do {
-        if ((dirData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0) {
-            toRename.push_back(wstring(dirData.cFileName));
+        if ((data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0) {
+            toRename.push_back(wstring(data.cFileName));
         }
-    } while (FindNextFileW(fileHandle, &dirData));
+    } while (FindNextFileW(file_handle, &data));
 
     sort(toRename.begin(), toRename.end(), [](wstring &a, wstring &b) { return StrCmpLogicalW(a.c_str(), b.c_str()) == -1; });
 
-    std::wcout << L"Found " << toRename.size() << L" files, are you sure you want to rename? (y/n)\n";
-    std::string response;
-    std::cin >> response;
-    if (response != "y" && response != "Y") {
-        std::wcout << L"Exiting..." << std::endl;
-        exit(0);
+    {
+        std::wcout << L"Found " << toRename.size() << L" files, are you sure you want to rename? (y/n)\n";
+        std::string response;
+        std::cin >> response;
+        if (response != "y" && response != "Y") {
+            std::wcout << L"Exiting..." << std::endl;
+            exit(0);
+        }
+        std::wcout << L"Renaming...\n";
     }
-    std::cout << L"Renaming...\n";
 
     for (wstring file : toRename) {
         wstring original_full_path = originalPath + file;
@@ -81,11 +96,12 @@ int wmain(int argc, wchar_t **argv) {
         if (_wrename(original_full_path.c_str(), newFullName.c_str())) {
             std::wcout << L"Failed to rename file " << original_full_path << L'\n';
         } else {
-            std::wcout << L"Renamed file " << original_full_path << L" To " << newFullName << L'\n';
+            std::wcout << L"Renamed file " << original_full_path << L" to " << newFullName << L'\n';
             ++startCount;
         }
     }
     std::wcout << L"\nFinished" << std::endl;
 
+end:
     return 0;
 }
