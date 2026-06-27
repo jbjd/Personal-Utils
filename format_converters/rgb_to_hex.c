@@ -1,4 +1,3 @@
-// gcc rgb_to_hex.c -o rgb_to_hex -s -O2 -Wall -Wextra
 #include <stdio.h>
 #include <string.h>
 
@@ -14,7 +13,7 @@ char decimal_to_hex(int *decimal) {
     return offset < 10 ? ASCII_NUMBER_START + offset : ASCII_CAPITAL_LETTER_START + offset - 10;
 }
 
-void invalid_input() {
+static inline void invalid_input() {
     printf("Invaid character provided, all three values should be numbers ranging from 0-255");
     exit(1);
 }

@@ -1,4 +1,3 @@
-// gcc hex_to_rgb.c -o hex_to_rgb -s -O2 -Wall -Wextra
 #include <stdio.h>
 #include <string.h>
 

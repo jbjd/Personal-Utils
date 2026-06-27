@@ -1,4 +1,8 @@
 .vscode/
+target/
+release/
 
 *.exe
 *.pdb
+
+.rustc_info.json
