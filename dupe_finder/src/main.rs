@@ -5,7 +5,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::Path;
 use std::{env, io};
 
-use config::{Config, Flags};
+use config::Config;
 
 mod config;
 
@@ -89,19 +89,8 @@ fn get_hashes_to_files(
     }
 }
 
-fn get_config() -> Config {
-    let mut config = Config::new();
-    let args: Vec<String> = env::args().collect();
-
-    if args.contains(&Flags::RECURSE.to_string()) {
-        config.recurse = true;
-    }
-
-    config
-}
-
 fn main() {
-    let config = get_config();
+    let config = Config::new(env::args());
     let dir_buf = env::current_dir().unwrap();
     let dir = dir_buf.as_path();
 
