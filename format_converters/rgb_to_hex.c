@@ -20,14 +20,14 @@ static inline int _invalid_input(char *bad_input) {
 int main(int argc, char *argv[]) {
     if (argc < 2) {
 #ifdef _WIN32
-        printf("Convert three 0-255 RGB values to hex and copies it to the clipboard.\nUse like `rgb_to_hex.exe # # #`\n");
+        puts("Convert three 0-255 RGB values to hex and copies it to the clipboard.\nUse like `rgb_to_hex.exe # # #`");
 #else
-        printf("Convert three 0-255 RGB values to hex.\nUse like `rgb_to_hex # # #`\n");
+        puts("Convert three 0-255 RGB values to hex.\nUse like `rgb_to_hex # # #`");
 #endif
         return 0;
     }
     if (argc != 4) {
-        printf("Please provide exactly three numbers.\n");
+        puts("Please provide exactly three numbers.");
         return 0;
     }
 
@@ -67,7 +67,7 @@ int main(int argc, char *argv[]) {
 
     hex[0] = '#';
 
-    printf("Hex: %s", hex);
+    printf("Hex: %s\n", hex);
 
 #ifdef _WIN32
     HGLOBAL globalHandle = GlobalAlloc(GMEM_MOVEABLE, outputLength);

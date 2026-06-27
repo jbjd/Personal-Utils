@@ -7,12 +7,12 @@
 
 int main(int argc, char *argv[]) {
     if (argc < 2) {
-        printf("Convert hex string to RGB values and copies it to the clipboard.\n");
-        printf("The hex string should be 6 total characters long and NOT include a #.\n");
+        puts("Convert hex string to RGB values and copies it to the clipboard.");
+        puts("The hex string should be 6 total characters long and NOT include a #.");
         return 0;
     }
     if (argc > 2 || strlen(argv[1]) != 6) {
-        printf("Only provide a 6 digit input please.\n");
+        puts("Only provide a 6 digit input please.");
         return 1;
     }
     int r = 0, g = 0, b = 0;
@@ -101,7 +101,7 @@ int main(int argc, char *argv[]) {
     }
     char rgb[16];
     sprintf(rgb, "%d %d %d", r, g, b);
-    printf("RGB: %s", rgb);
+    printf("RGB: %s\n", rgb);
 
 #ifdef _WIN32
     const unsigned len = strlen(rgb) + 1;
