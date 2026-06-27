@@ -17,11 +17,5 @@ override RUSTFLAGS := -C opt-level=$(OPTIMIZATION_LEVEL) $(EXTRA_RUST_FLAGS) -C 
 build-dupe-finder:
 	rustc dupe_finder/src/main.rs --crate-type bin --edition 2021 -o commands/dupe_finder$(EXT) $(RUSTFLAGS)
 
-build-hex-to-rgb:
-	gcc format_converters/hex_to_rgb.c $(C_FLAGS) -o $(OUTPUT_FOLDER)/hex_to_rgb$(EXT)
-
-build-rgb-to-hex:
-	gcc format_converters/rgb_to_hex.c $(C_FLAGS) -o $(OUTPUT_FOLDER)/rgb_to_hex$(EXT)
-
 build-renamer:
 	g++ renamer/renamer.cpp $(C_FLAGS) -municode -lshlwapi -o $(OUTPUT_FOLDER)/renamer$(EXT)
