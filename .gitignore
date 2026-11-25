@@ -2,7 +2,15 @@
 target/
 release/
 
+*.cmd
 *.exe
 *.pdb
 
+# Nuitka
+*.dist
+*.build
+report.xml
+
 .rustc_info.json
+
+__pycache__
