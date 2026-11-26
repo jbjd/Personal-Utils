@@ -70,8 +70,6 @@ int wmain(int argc, wchar_t **argv) {
         }
     } while (FindNextFileW(file_handle, &data));
 
-    sort(toRename.begin(), toRename.end(), [](wstring &a, wstring &b) { return StrCmpLogicalW(a.c_str(), b.c_str()) == -1; });
-
     {
         std::wcout << L"Found " << toRename.size() << L" files, are you sure you want to rename? (y/n)\n";
         std::string response;
@@ -83,21 +81,36 @@ int wmain(int argc, wchar_t **argv) {
         std::wcout << L"Renaming...\n";
     }
 
+    sort(toRename.begin(), toRename.end(), [](wstring &a, wstring &b) { return StrCmpLogicalW(a.c_str(), b.c_str()) == -1; });
+
+    // TODO: This was a quick fix to make it work. Refactor to remove duplication
     for (wstring file : toRename) {
         wstring original_full_path = originalPath + file;
         // construct new name without extention
+        wstring tmpName = original_full_path + L".tmp";
+
+        if (_wrename(original_full_path.c_str(), tmpName.c_str())) {
+            std::wcout << L"Failed while renaming files to temp names" << L'\n';
+            exit(1);
+        }
+    }
+
+    for (wstring file : toRename) {
+        wstring original_full_path = originalPath + file;
+        wstring tmpName = original_full_path + L".tmp";
+        // construct new name without extention
         wstring newFullName = originalPath + argv[1] + std::to_wstring(startCount);
+        ++startCount;
         // get file extension
         size_t extLocation = file.find_last_of('.');
         if (extLocation != wstring::npos) {
             newFullName += file.substr(extLocation);
         }
 
-        if (_wrename(original_full_path.c_str(), newFullName.c_str())) {
-            std::wcout << L"Failed to rename file " << original_full_path << L'\n';
+        if (_wrename(tmpName.c_str(), newFullName.c_str())) {
+            std::wcout << L"Failed to rename file " << original_full_path << L" to " << newFullName << L'\n';
         } else {
             std::wcout << L"Renamed file " << original_full_path << L" to " << newFullName << L'\n';
-            ++startCount;
         }
     }
     std::wcout << L"\nFinished" << std::endl;
