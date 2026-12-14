@@ -6,11 +6,12 @@ release/
 *.exe
 *.pdb
 
+# Python
+__pycache__
+.mypy_cache
+.ruff_cache
+
 # Nuitka
 *.dist
 *.build
 report.xml
-
-.rustc_info.json
-
-__pycache__
