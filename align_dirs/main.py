@@ -131,6 +131,7 @@ def copy_new_files(
 
     to_add = set()
 
+    # TODO: Metadata is known during scandir, can collect it there to save time
     source_file_count += len(source_files)
     for file in source_files:
         source_file: str = os.path.join(source, file)
