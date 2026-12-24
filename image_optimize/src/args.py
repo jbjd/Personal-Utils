@@ -26,4 +26,4 @@ def parse_args() -> Args:
     parser.add_argument("-r", "--recursive", action="store_true")
     parser.add_argument("-v", "--verbose", action="store_true")
 
-    return parser.parse_args()  # type: ignore[return-value]
+    return parser.parse_args()  # ty: ignore[invalid-explicit-return]

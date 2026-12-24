@@ -26,7 +26,7 @@ def parse_args() -> Args:
         help="Terget dir to copy files from source / remove files not in source",
     )
 
-    return parser.parse_args()  # type: ignore[return-value]
+    return parser.parse_args()  # ty: ignore[invalid-explicit-return]
 
 
 args: Args = parse_args()

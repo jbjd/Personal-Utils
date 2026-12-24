@@ -7,7 +7,7 @@ endif
 validate:
 	ruff check .
 	ruff format --check
-	mypy . --check-untyped-defs
+	ty check .
 	codespell .
 
 build:
